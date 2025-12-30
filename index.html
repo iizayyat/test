@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الشؤون</title>
+    <style>
+        :root {
+            --primary-dark: #2c3e50;
+            --accent-blue: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --neutral: #95a5a6;
+            --bg-body: #f0f2f5;
+            --bg-container: white;
+            --text-main: #333;
+            --border-color: #eee;
+            --input-bg: white;
+        }
+
+        body.dark-mode {
+            --bg-body: #1a1a1a;
+            --bg-container: #2d2d2d;
+            --text-main: #e0e0e0;
+            --border-color: #444;
+            --input-bg: #3d3d3d;
+            --primary-dark: #121212;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            padding: 10px;
+            margin: 0;
+            transition: 0.3s;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: var(--bg-container);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .dark-mode-toggle {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            z-index: 1000;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--text-main);
+            font-size: 1.2rem;
+            margin: 8px 0;
+            border-bottom: 2px solid var(--accent-blue);
+            display: inline-block;
+            width: 100%;
+        }
+
+        .info-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: rgba(0,0,0,0.02);
+            border: 1px dashed var(--border-color);
+            border-radius: 6px;
+        }
+
+        .info-item { display: flex; align-items: center; gap: 5px; }
+        .info-item label { font-weight: bold; font-size: 0.8rem; }
+
+        input[type="date"], input[type="text"], select {
+            padding: 4px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            text-align: center;
+            background: var(--input-bg);
+            color: var(--text-main);
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        th, td { padding: 5px 2px; text-align: center; border: 1px solid var(--border-color); font-size: 0.8rem; }
+        th { background-color: var(--primary-dark); color: white; }
+
+        .box-display {
+            display: block; width: 30px; height: 26px; line-height: 26px;
+            border: 2px solid var(--border-color); border-radius: 4px;
+            background-color: var(--input-bg); color: transparent;
+            font-weight: bold; font-size: 15px; margin: 0 auto;
+        }
+
+        input[type="checkbox"]:checked + .box-display { color: white; }
+        .done-check:checked + .box-display { background-color: var(--success); border-color: #27ae60; }
+        .done-check:checked + .box-display::after { content: "✓"; }
+        .fail-check:checked + .box-display { background-color: var(--danger); border-color: #c0392b; }
+        .fail-check:checked + .box-display::after { content: "X"; }
+        .other-check:checked + .box-display { background-color: var(--neutral); border-color: #7f8c8d; }
+        .other-check:checked + .box-display::after { content: "●"; font-size: 11px; }
+
+        .controls { text-align: center; margin-top: 15px; }
+        .btn { padding: 6px 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.8rem; }
+        .btn-add { background-color: var(--success); color: white; margin: 5px; }
+        .btn-export { background-color: var(--accent-blue); color: white; margin-top: 10px; }
+        .btn-remove { background-color: var(--danger); color: white; padding: 2px 6px; border-radius: 4px; border:none; cursor:pointer; }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; color: black !important; padding: 0; }
+            .container { box-shadow: none; border: none; background: white !important; max-width: 100%; }
+            input, select { border: none !important; background: transparent !important; color: black !important; }
+            .box-display { border: 1px solid #ccc !important; }
+        }
+    </style>
+</head>
+<body>
+
+<button class="dark-mode-toggle no-print" onclick="toggleDarkMode()">🌓</button>
+
+<div class="container">
+    <h2>📋 قائمة تشيك الحسبه الاسبوعية</h2>
+
+    <div class="info-header">
+        <div class="info-item"><label>التاريخ:</label> <input type="date" id="todayDate"></div>
+        <div class="info-item"><label>من:</label> <input type="date"> <label>إلى:</label> <input type="date"></div>
+        
+        <div style="width: 100%; display: flex; justify-content: center; gap: 15px; margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 10px;">
+            <div class="info-item">
+                <label>المسؤول عن الحسبة:</label>
+                <input type="text" placeholder="اسم المسؤول" style="width: 150px;">
+            </div>
+            <div class="info-item">
+                <label>الرتبة:</label>
+                <select style="width: 160px;">
+                    <option value="" disabled selected>اختر الرتبة</option>
+                    <option>Head of Affairs</option>
+                    <option>Deputy Head Of E.A</option>
+                    <option>General Supervisor of E.A</option>
+                    <option>EMS Affairs Management</option>
+                    <option>Affairs</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 25%;">المهام</th>
+                <th style="width: 25%;">عضو الشؤون</th>
+                <th style="width: 8%;">✓</th>
+                <th style="width: 8%;">X</th>
+                <th style="width: 24%;">أخرى / ملاحظة</th>
+                <th class="no-print" style="width: 50px;">حذف</th>
+            </tr>
+        </thead>
+        <tbody id="tasksBody">
+            <script>
+                const staticTasks = [
+                    "مسعف الاسبوع", "الخصميات", "تحديث الجدول", "الترقيات", 
+                    "التأكد من القرارات", "ترتيب الجدول", "جبر الانصاص", 
+                    "Decisions", "Affairs-Note", "Give-Roles", "نقاط ستريمر"
+                ];
+
+                const tasksBody = document.getElementById('tasksBody');
+                staticTasks.forEach((task) => {
+                    const row = `
+                        <tr>
+                            <td><strong>${task}</strong></td>
+                            <td><input type="text" placeholder="..."></td>
+                            <td><label style="cursor:pointer"><input type="checkbox" style="display:none" class="done-check"><span class="box-display"></span></label></td>
+                            <td><label style="cursor:pointer"><input type="checkbox" style="display:none" class="fail-check"><span class="box-display"></span></label></td>
+                            <td>
+                                <div style="display: flex; align-items: center; justify-content: center; gap: 5px;">
+                                    <label style="cursor:pointer"><input type="checkbox" style="display:none" class="other-check"><span class="box-display" style="width:22px; height:20px; line-height:20px;"></span></label>
+                                    <input type="text" style="width: 80px; font-size: 10px;" placeholder="ملاحظة">
+                                </div>
+                            </td>
+                            <td class="no-print">---</td>
+                        </tr>`;
+                    tasksBody.innerHTML += row;
+                });
+            </script>
+        </tbody>
+    </table>
+    
+    <div class="no-print" style="text-align: right; margin-bottom: 20px;">
+        <button class="btn btn-add" onclick="addTaskRow()">+ إضافة مهمة أخرى (مخصصة)</button>
+    </div>
+
+    <h2>👥 حضور الحسبة الأسبوعية</h2>
+    <table id="attendanceTable">
+        <thead>
+            <tr>
+                <th>الاسم</th>
+                <th>الرتبة</th>
+                <th class="no-print" style="width: 50px;">حذف</th>
+            </tr>
+        </thead>
+        <tbody id="attendanceBody">
+            <tr>
+                <td><input type="text" placeholder="الاسم"></td>
+                <td>
+                    <select>
+                        <option value="" disabled selected>اختر الرتبة</option>
+                        <option>Head of Affairs</option>
+                        <option>Deputy Head Of E.A</option>
+                        <option>General Supervisor of E.A</option>
+                        <option>EMS Affairs Management</option>
+                        <option>Affairs</option>
+                    </select>
+                </td>
+                <td class="no-print"></td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <div class="controls no-print">
+        <button class="btn btn-add" onclick="addRow()">+ إضافة عضو حضور</button><br>
+        <button class="btn btn-export" onclick="window.print()">تصدير إلى PDF</button>
+    </div>
+</div>
+
+<script>
+    document.getElementById('todayDate').valueAsDate = new Date();
+
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+    }
+
+    // إضافة مهمة جديدة مخصصة
+    function addTaskRow() {
+        const tbody = document.getElementById('tasksBody');
+        const newRow = document.createElement('tr');
+        // توليد معرف فريد لكل صندوق لضمان عمل الـ CSS بشكل مستقل إذا لزم الأمر، لكننا نعتمد على الكلاسات
+        newRow.innerHTML = `
+            <td><input type="text" placeholder="اسم المهمة" style="width: 90%; font-weight: bold;"></td>
+            <td><input type="text" placeholder="..."></td>
+            <td><label style="cursor:pointer"><input type="checkbox" style="display:none" class="done-check"><span class="box-display"></span></label></td>
+            <td><label style="cursor:pointer"><input type="checkbox" style="display:none" class="fail-check"><span class="box-display"></span></label></td>
+            <td>
+                <div style="display: flex; align-items: center; justify-content: center; gap: 5px;">
+                    <label style="cursor:pointer"><input type="checkbox" style="display:none" class="other-check"><span class="box-display" style="width:22px; height:20px; line-height:20px;"></span></label>
+                    <input type="text" style="width: 80px; font-size: 10px;" placeholder="ملاحظة">
+                </div>
+            </td>
+            <td class="no-print"><button class="btn-remove" onclick="this.closest('tr').remove()">×</button></td>
+        `;
+        tbody.appendChild(newRow);
+    }
+
+    // إضافة عضو حضور
+    function addRow() {
+        const tableBody = document.getElementById("attendanceBody");
+        const newRow = document.createElement("tr");
+        newRow.innerHTML = `
+            <td><input type="text" placeholder="الاسم"></td>
+            <td>
+                <select>
+                    <option value="" disabled selected>اختر الرتبة</option>
+                    <option>Head of Affairs</option>
+                    <option>Deputy Head Of E.A</option>
+                    <option>General Supervisor of E.A</option>
+                    <option>EMS Affairs Management</option>
+                    <option>Affairs</option>
+                </select>
+            </td>
+            <td class="no-print"><button class="btn-remove" onclick="this.closest('tr').remove()">×</button></td>
+        `;
+        tableBody.appendChild(newRow);
+    }
+</script>
+
+</body>
+</html>
